@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hostel Management</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Hostel Management</h1>
+    <nav class="nav">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#students" class="active">Students</a>
+      <a href="#hostels">Hostels</a>
+      <a href="#rooms">Rooms</a>
+      <a href="#staff">Staff</a>
+      <a href="#wardens">Wardens</a>
+      <a href="#visitors">Visitors</a>
+      <a href="#fees">Fees</a>
+    </nav>
+  </header>
+
+  <main id="app">
+    <section id="dashboard" class="view hidden">
+      <div class="cards">
+        <div class="card">
+          <div class="card-title">Students</div>
+          <div id="card-students" class="card-value">-</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Hostels</div>
+          <div id="card-hostels" class="card-value">-</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Rooms</div>
+          <div id="card-rooms" class="card-value">-</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Pending Fees</div>
+          <div id="card-fees" class="card-value">-</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="students" class="view">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input id="students-search" type="search" placeholder="Search by name or email" />
+        </div>
+        <div class="toolbar-right">
+          <button id="btn-student-create" class="btn primary">+ Add Student</button>
+        </div>
+      </div>
+      <div id="students-table" class="table-container"></div>
+    </section>
+
+    <section id="hostels" class="view hidden">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input id="hostels-search" type="search" placeholder="Search hostels by name/location" />
+        </div>
+        <div class="toolbar-right">
+          <button id="btn-hostel-create" class="btn primary">+ Add Hostel</button>
+        </div>
+      </div>
+      <div id="hostels-table" class="table-container"></div>
+    </section>
+
+    <section id="rooms" class="view hidden">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="rooms-hostel-filter"></select>
+          <input id="rooms-search" type="search" placeholder="Search rooms by number" />
+        </div>
+        <div class="toolbar-right">
+          <button id="btn-room-create" class="btn primary">+ Add Room</button>
+        </div>
+      </div>
+      <div id="rooms-table" class="table-container"></div>
+    </section>
+    <section id="staff" class="view hidden">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="staff-hostel-filter"></select>
+          <input id="staff-search" type="search" placeholder="Search staff by name" />
+        </div>
+        <div class="toolbar-right">
+          <button id="btn-staff-create" class="btn primary">+ Add Staff</button>
+        </div>
+      </div>
+      <div id="staff-table" class="table-container"></div>
+    </section>
+
+    <section id="wardens" class="view hidden">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="wardens-hostel-filter"></select>
+          <input id="wardens-search" type="search" placeholder="Search wardens by name/email" />
+        </div>
+        <div class="toolbar-right">
+          <button id="btn-warden-create" class="btn primary">+ Add Warden</button>
+        </div>
+      </div>
+      <div id="wardens-table" class="table-container"></div>
+    </section>
+
+    <section id="visitors" class="view hidden">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input id="visitors-search" type="search" placeholder="Search visitors by name" />
+        </div>
+        <div class="toolbar-right">
+          <button id="btn-visitor-create" class="btn primary">+ Add Visitor</button>
+        </div>
+      </div>
+      <div id="visitors-table" class="table-container"></div>
+    </section>
+
+    <section id="fees" class="view hidden">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="fees-status-filter">
+            <option value="">All</option>
+            <option value="Pending">Pending</option>
+            <option value="Paid">Paid</option>
+          </select>
+          <input id="fees-search" type="search" placeholder="Search by student name" />
+        </div>
+        <div class="toolbar-right">
+          <button id="btn-fee-create" class="btn primary">+ Add Fee</button>
+        </div>
+      </div>
+      <div id="fees-table" class="table-container"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="modal-cancel" class="btn">Cancel</button>
+        <button id="modal-save" class="btn primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+

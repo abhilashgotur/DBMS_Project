@@ -1,0 +1,123 @@
+import { get, post, put, del } from "../http.js";
+import { $, openModal, showToast, renderTable } from "../ui.js";
+
+let students = [];
+
+function nameOf(s) {
+  return [s.first_name, s.middle_name, s.last_name].filter(Boolean).join(" ");
+}
+
+async function loadStudents() {
+  const data = await get("/students/");
+  students = Array.isArray(data) ? data : [];
+  render();
+}
+
+function render() {
+  const q = $("#students-search").value.trim().toLowerCase();
+  const filtered = students.filter(s => {
+    const name = nameOf(s).toLowerCase();
+    const email = (s.email || "").toLowerCase();
+    return !q || name.includes(q) || email.includes(q);
+  });
+  renderTable("students-table", [
+    { key: "student_id", label: "ID" },
+    { key: "name", label: "Name", format: (_, r) => nameOf(r) },
+    { key: "age", label: "Age" },
+    { key: "gender", label: "Gender" },
+    { key: "course_year", label: "Year" },
+    { key: "contact_no", label: "Contact" },
+    { key: "email", label: "Email" },
+    { key: "hostel_id", label: "Hostel" },
+    { key: "room_id", label: "Room" }
+  ], filtered, (r) => `
+    <span class="link" data-act="edit" data-id="${r.student_id}">Edit</span>
+    <span class="link danger" data-act="delete" data-id="${r.student_id}">Delete</span>
+  `);
+
+  // bind row actions
+  document.querySelectorAll('#students-table [data-act="edit"]').forEach(el => {
+    el.addEventListener("click", () => openEdit(el.dataset.id));
+  });
+  document.querySelectorAll('#students-table [data-act="delete"]').forEach(el => {
+    el.addEventListener("click", () => confirmDelete(el.dataset.id));
+  });
+}
+
+function openCreate() {
+  openModal("Add Student", formHtml(), async () => {
+    const payload = readForm();
+    if (!payload.first_name || !payload.last_name) {
+      showToast("first_name and last_name are required");
+      return;
+    }
+    await post("/students/", payload);
+    showToast("Student created");
+    await loadStudents();
+  });
+}
+
+function findById(id) {
+  return students.find(s => String(s.student_id) === String(id));
+}
+
+function openEdit(id) {
+  const s = findById(id);
+  openModal(`Edit Student #${id}`, formHtml(s), async () => {
+    const payload = readForm();
+    await put(`/students/${id}`, payload);
+    showToast("Student updated");
+    await loadStudents();
+  });
+}
+
+async function confirmDelete(id) {
+  if (!confirm(`Delete student #${id}?`)) return;
+  await del(`/students/${id}`);
+  showToast("Student deleted");
+  await loadStudents();
+}
+
+function formHtml(s = {}) {
+  return `
+    <div class="form-grid">
+      <div class="field"><label>First Name*</label><input id="f_first" type="text" value="${s.first_name ?? ""}"></div>
+      <div class="field"><label>Middle Name</label><input id="f_middle" type="text" value="${s.middle_name ?? ""}"></div>
+      <div class="field"><label>Last Name*</label><input id="f_last" type="text" value="${s.last_name ?? ""}"></div>
+      <div class="field"><label>Age</label><input id="f_age" type="number" value="${s.age ?? ""}"></div>
+      <div class="field"><label>Gender</label><input id="f_gender" type="text" value="${s.gender ?? ""}" placeholder="M/F/Other"></div>
+      <div class="field"><label>Course Year</label><input id="f_year" type="number" value="${s.course_year ?? ""}"></div>
+      <div class="field"><label>Contact</label><input id="f_contact" type="text" value="${s.contact_no ?? ""}"></div>
+      <div class="field"><label>Email</label><input id="f_email" type="email" value="${s.email ?? ""}"></div>
+    </div>
+  `;
+}
+
+function readForm() {
+  return {
+    first_name: document.getElementById("f_first").value.trim(),
+    middle_name: document.getElementById("f_middle").value.trim() || null,
+    last_name: document.getElementById("f_last").value.trim(),
+    age: toNum(document.getElementById("f_age").value),
+    gender: document.getElementById("f_gender").value.trim() || null,
+    course_year: toNum(document.getElementById("f_year").value),
+    contact_no: document.getElementById("f_contact").value.trim() || null,
+    email: document.getElementById("f_email").value.trim() || null
+  };
+}
+
+function toNum(v) { const n = Number(v); return Number.isFinite(n) ? n : null; }
+
+function bind() {
+  $("#btn-student-create").addEventListener("click", openCreate);
+  $("#students-search").addEventListener("input", render);
+}
+
+async function initStudents() {
+  bind();
+  await loadStudents();
+}
+
+export { initStudents };
+
+
