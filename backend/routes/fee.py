@@ -5,17 +5,29 @@ fee_bp = Blueprint('fee_bp', __name__, url_prefix='/api/fees')
 
 @fee_bp.route('/', methods=['GET'])
 def get_fees():
+    """
+    Return all students with their fee records (if any).
+    Ensures students without fees are still listed.
+    """
     conn = get_db_connection()
     cur = conn.cursor(dictionary=True)
     cur.execute("""
-        SELECT f.*, CONCAT(s.first_name, ' ', s.last_name) AS student_name
-        FROM Fee f
-        LEFT JOIN Student s ON f.student_id = s.student_id
+        SELECT 
+            s.student_id,
+            CONCAT(s.first_name, ' ', s.last_name) AS student_name,
+            f.fee_id,
+            f.amount,
+            f.due_date,
+            f.paid_date,
+            f.status
+        FROM Student s
+        LEFT JOIN Fee f ON f.student_id = s.student_id
+        ORDER BY s.student_id, f.due_date DESC, f.fee_id DESC
     """)
-    fees = cur.fetchall()
+    rows = cur.fetchall()
     cur.close()
     conn.close()
-    return jsonify(fees), 200
+    return jsonify(rows), 200
 
 @fee_bp.route('/student/<int:student_id>', methods=['GET'])
 def get_fees_by_student(student_id):

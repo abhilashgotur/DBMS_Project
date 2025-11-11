@@ -1,5 +1,6 @@
 import { get, post, put, del } from "../http.js";
 import { $, renderTable, openModal, showToast } from "../ui.js";
+import { isWarden } from "../auth.js";
 
 let hostels = [];
 
@@ -15,23 +16,26 @@ function render() {
     const l = (h.location || "").toLowerCase();
     return !q || n.includes(q) || l.includes(q);
   });
+  const canEdit = isWarden();
   renderTable("hostels-table", [
     { key: "hostel_id", label: "ID" },
     { key: "name", label: "Name" },
     { key: "type", label: "Type" },
     { key: "capacity", label: "Capacity" },
     { key: "location", label: "Location" }
-  ], rows, (r) => `
+  ], rows, canEdit ? (r) => `
     <span class="link" data-act="edit" data-id="${r.hostel_id}">Edit</span>
     <span class="link danger" data-act="delete" data-id="${r.hostel_id}">Delete</span>
-  `);
+  ` : null);
 
-  document.querySelectorAll('#hostels-table [data-act="edit"]').forEach(el => {
-    el.addEventListener("click", () => openEdit(el.dataset.id));
-  });
-  document.querySelectorAll('#hostels-table [data-act="delete"]').forEach(el => {
-    el.addEventListener("click", () => confirmDelete(el.dataset.id));
-  });
+  if (canEdit) {
+    document.querySelectorAll('#hostels-table [data-act="edit"]').forEach(el => {
+      el.addEventListener("click", () => openEdit(el.dataset.id));
+    });
+    document.querySelectorAll('#hostels-table [data-act="delete"]').forEach(el => {
+      el.addEventListener("click", () => confirmDelete(el.dataset.id));
+    });
+  }
 }
 
 function formHtml(h = {}) {
@@ -86,7 +90,12 @@ async function confirmDelete(id) {
 }
 
 function bind() {
-  $("#btn-hostel-create").addEventListener("click", openCreate);
+  const createBtn = $("#btn-hostel-create");
+  if (isWarden()) {
+    createBtn.addEventListener("click", openCreate);
+  } else {
+    createBtn.classList.add("hidden");
+  }
   $("#hostels-search").addEventListener("input", render);
 }
 
@@ -96,5 +105,8 @@ async function initHostels() {
 }
 
 export { initHostels, loadHostels };
+
+
+
 
 

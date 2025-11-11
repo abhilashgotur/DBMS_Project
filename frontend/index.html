@@ -8,17 +8,25 @@
 </head>
 <body>
   <header class="app-header">
-    <h1>Hostel Management</h1>
-    <nav class="nav">
-      <a href="#dashboard">Dashboard</a>
-      <a href="#students" class="active">Students</a>
-      <a href="#hostels">Hostels</a>
-      <a href="#rooms">Rooms</a>
-      <a href="#staff">Staff</a>
-      <a href="#wardens">Wardens</a>
-      <a href="#visitors">Visitors</a>
-      <a href="#fees">Fees</a>
-    </nav>
+    <div class="header-left">
+      <h1>Hostel Management</h1>
+      <nav class="nav">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#students" class="active">Students</a>
+        <a href="#hostels">Hostels</a>
+        <a href="#rooms">Rooms</a>
+        <a href="#staff">Staff</a>
+        <a href="#wardens">Wardens</a>
+        <a href="#visitors">Visitors</a>
+        <a href="#fees">Fees</a>
+        <a href="#profile" id="profile-link" class="hidden">Profile</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span id="current-user-label" class="hidden"></span>
+      <button id="btn-login" class="btn">Login</button>
+      <button id="btn-logout" class="btn hidden">Logout</button>
+    </div>
   </header>
 
   <main id="app">
@@ -40,6 +48,13 @@
           <div class="card-title">Pending Fees</div>
           <div id="card-fees" class="card-value">-</div>
         </div>
+      </div>
+    </section>
+
+    <section id="profile" class="view hidden">
+      <div class="placeholder">
+        <h2>Your Profile</h2>
+        <div id="profile-content"></div>
       </div>
     </section>
 
@@ -70,7 +85,7 @@
     <section id="rooms" class="view hidden">
       <div class="toolbar">
         <div class="toolbar-left">
-          <select id="rooms-hostel-filter"></select>
+          <select id="rooms-hostel-filter" aria-label="Filter by hostel"></select>
           <input id="rooms-search" type="search" placeholder="Search rooms by number" />
         </div>
         <div class="toolbar-right">
@@ -82,7 +97,7 @@
     <section id="staff" class="view hidden">
       <div class="toolbar">
         <div class="toolbar-left">
-          <select id="staff-hostel-filter"></select>
+          <select id="staff-hostel-filter" aria-label="Filter by hostel"></select>
           <input id="staff-search" type="search" placeholder="Search staff by name" />
         </div>
         <div class="toolbar-right">
@@ -95,7 +110,7 @@
     <section id="wardens" class="view hidden">
       <div class="toolbar">
         <div class="toolbar-left">
-          <select id="wardens-hostel-filter"></select>
+          <select id="wardens-hostel-filter" aria-label="Filter by hostel"></select>
           <input id="wardens-search" type="search" placeholder="Search wardens by name/email" />
         </div>
         <div class="toolbar-right">
@@ -120,7 +135,7 @@
     <section id="fees" class="view hidden">
       <div class="toolbar">
         <div class="toolbar-left">
-          <select id="fees-status-filter">
+          <select id="fees-status-filter" aria-label="Filter by fee status">
             <option value="">All</option>
             <option value="Pending">Pending</option>
             <option value="Paid">Paid</option>

@@ -1,5 +1,6 @@
 import { get, post, put, del } from "../http.js";
 import { $, renderTable, openModal, showToast } from "../ui.js";
+import { isWarden } from "../auth.js";
 
 let staff = [];
 let hostels = [];
@@ -20,6 +21,7 @@ async function loadStaff() {
 function render() {
   const q = $("#staff-search").value.trim().toLowerCase();
   const rows = staff.filter(s => !q || (s.name || "").toLowerCase().includes(q));
+  const canEdit = isWarden();
   renderTable("staff-table", [
     { key: "staff_id", label: "ID" },
     { key: "name", label: "Name" },
@@ -27,12 +29,14 @@ function render() {
     { key: "salary", label: "Salary" },
     { key: "languages_known", label: "Languages" },
     { key: "hostel_id", label: "Hostel", format: (v) => (hostels.find(h => h.hostel_id === v)?.name || v) }
-  ], rows, (r) => `
+  ], rows, canEdit ? (r) => `
     <span class="link" data-act="edit" data-id="${r.staff_id}">Edit</span>
     <span class="link danger" data-act="delete" data-id="${r.staff_id}">Delete</span>
-  `);
-  document.querySelectorAll('#staff-table [data-act="edit"]').forEach(el => el.addEventListener("click", () => openEdit(el.dataset.id)));
-  document.querySelectorAll('#staff-table [data-act="delete"]').forEach(el => el.addEventListener("click", () => confirmDelete(el.dataset.id)));
+  ` : null);
+  if (canEdit) {
+    document.querySelectorAll('#staff-table [data-act="edit"]').forEach(el => el.addEventListener("click", () => openEdit(el.dataset.id)));
+    document.querySelectorAll('#staff-table [data-act="delete"]').forEach(el => el.addEventListener("click", () => confirmDelete(el.dataset.id)));
+  }
 }
 
 function formHtml(s = {}) {
@@ -90,7 +94,12 @@ async function confirmDelete(id) {
 }
 
 function bind() {
-  $("#btn-staff-create").addEventListener("click", openCreate);
+  const createBtn = $("#btn-staff-create");
+  if (isWarden()) {
+    createBtn.addEventListener("click", openCreate);
+  } else {
+    createBtn.classList.add("hidden");
+  }
   $("#staff-search").addEventListener("input", render);
   $("#staff-hostel-filter").addEventListener("change", loadStaff);
 }
@@ -102,5 +111,8 @@ async function initStaff() {
 }
 
 export { initStaff };
+
+
+
 
 

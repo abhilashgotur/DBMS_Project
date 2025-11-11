@@ -11,8 +11,8 @@ from routes.fee import fee_bp
 
 def create_app():
     app = Flask(__name__)
-    # Enable CORS for frontend (adjust origins if needed)
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    # Enable CORS for all routes
+    CORS(app)
     # register blueprints
     app.register_blueprint(students_bp)
     app.register_blueprint(hostel_bp)

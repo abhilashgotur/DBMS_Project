@@ -1,5 +1,6 @@
 import { get, post, put, del } from "../http.js";
 import { $, renderTable, openModal, showToast } from "../ui.js";
+import { isWarden } from "../auth.js";
 
 let wardens = [];
 let hostels = [];
@@ -24,18 +25,21 @@ function render() {
     const e = (w.email || "").toLowerCase();
     return !q || n.includes(q) || e.includes(q);
   });
+  const canEdit = isWarden();
   renderTable("wardens-table", [
     { key: "warden_id", label: "ID" },
     { key: "name", label: "Name" },
     { key: "contact_no", label: "Contact" },
     { key: "email", label: "Email" },
     { key: "hostel_id", label: "Hostel", format: (v) => (hostels.find(h => h.hostel_id === v)?.name || v) }
-  ], rows, (r) => `
+  ], rows, canEdit ? (r) => `
     <span class="link" data-act="edit" data-id="${r.warden_id}">Edit</span>
     <span class="link danger" data-act="delete" data-id="${r.warden_id}">Delete</span>
-  `);
-  document.querySelectorAll('#wardens-table [data-act="edit"]').forEach(el => el.addEventListener("click", () => openEdit(el.dataset.id)));
-  document.querySelectorAll('#wardens-table [data-act="delete"]').forEach(el => el.addEventListener("click", () => confirmDelete(el.dataset.id)));
+  ` : null);
+  if (canEdit) {
+    document.querySelectorAll('#wardens-table [data-act="edit"]').forEach(el => el.addEventListener("click", () => openEdit(el.dataset.id)));
+    document.querySelectorAll('#wardens-table [data-act="delete"]').forEach(el => el.addEventListener("click", () => confirmDelete(el.dataset.id)));
+  }
 }
 
 function formHtml(w = {}) {
@@ -89,7 +93,12 @@ async function confirmDelete(id) {
 }
 
 function bind() {
-  $("#btn-warden-create").addEventListener("click", openCreate);
+  const createBtn = $("#btn-warden-create");
+  if (isWarden()) {
+    createBtn.addEventListener("click", openCreate);
+  } else {
+    createBtn.classList.add("hidden");
+  }
   $("#wardens-search").addEventListener("input", render);
   $("#wardens-hostel-filter").addEventListener("change", loadWardens);
 }
@@ -101,5 +110,8 @@ async function initWardens() {
 }
 
 export { initWardens };
+
+
+
 
 

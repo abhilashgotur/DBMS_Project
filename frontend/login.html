@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hostel Management Login</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="auth-layout">
+  <main class="auth-page">
+    <section class="auth-card">
+      <h1>Sign in</h1>
+      <p class="auth-subtitle">Access your hostel management dashboard</p>
+
+      <form id="login-form" class="auth-form">
+        <fieldset class="auth-role">
+          <legend>Login as</legend>
+          <label>
+            <input type="radio" name="role" value="student" checked />
+            Student
+          </label>
+          <label>
+            <input type="radio" name="role" value="warden" />
+            Warden
+          </label>
+        </fieldset>
+
+        <label class="auth-field">
+          <span id="id-label">Student ID</span>
+          <input id="identifier" type="text" placeholder="Enter ID" required />
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <input id="password" type="password" placeholder="Enter password" required />
+        </label>
+        <div class="auth-actions">
+          <button type="submit" class="btn primary">Login</button>
+          <button type="button" id="cancel" class="btn">Back</button>
+        </div>
+        <p id="auth-error" class="auth-error hidden"></p>
+      </form>
+
+      <!-- <div class="auth-hint">
+        <p><strong>Demo credentials</strong></p>
+        <p>Student: ID <code>1001</code>, password <code>student123</code></p>
+        <p>Warden: ID <code>1</code>, password <code>warden123</code></p>
+      </div> -->
+    </section>
+  </main>
+
+  <script type="module" src="./js/login.js"></script>
+</body>
+</html>
+

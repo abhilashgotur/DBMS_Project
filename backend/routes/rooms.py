@@ -7,7 +7,14 @@ rooms_bp = Blueprint('rooms_bp', __name__, url_prefix='/api/rooms')
 def get_all_rooms():
     conn = get_db_connection()
     cur = conn.cursor(dictionary=True)
-    cur.execute("SELECT * FROM Room")
+    cur.execute("""
+        SELECT r.room_id, r.hostel_id, r.room_no, r.capacity,
+               COALESCE(COUNT(s.student_id), 0) AS current_occupancy
+        FROM Room r
+        LEFT JOIN Student s ON s.room_id = r.room_id
+        GROUP BY r.room_id, r.hostel_id, r.room_no, r.capacity
+        ORDER BY r.hostel_id, r.room_no
+    """)
     rooms = cur.fetchall()
     cur.close()
     conn.close()
@@ -17,7 +24,15 @@ def get_all_rooms():
 def get_rooms_by_hostel(hostel_id):
     conn = get_db_connection()
     cur = conn.cursor(dictionary=True)
-    cur.execute("SELECT * FROM Room WHERE hostel_id=%s", (hostel_id,))
+    cur.execute("""
+        SELECT r.room_id, r.hostel_id, r.room_no, r.capacity,
+               COALESCE(COUNT(s.student_id), 0) AS current_occupancy
+        FROM Room r
+        LEFT JOIN Student s ON s.room_id = r.room_id
+        WHERE r.hostel_id=%s
+        GROUP BY r.room_id, r.hostel_id, r.room_no, r.capacity
+        ORDER BY r.room_no
+    """, (hostel_id,))
     rooms = cur.fetchall()
     cur.close()
     conn.close()
@@ -50,7 +65,7 @@ def update_room(room_id):
     fields = []
     values = []
 
-    for col in ['room_no', 'capacity']:
+    for col in ['room_no', 'capacity', 'current_occupancy']:
         if col in data:
             fields.append(f"{col}=%s")
             values.append(data[col])

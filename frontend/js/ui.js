@@ -63,3 +63,6 @@ function renderTable(containerId, columns, rows, rowActions) {
 export { $, $all, show, openModal, closeModal, showToast, renderTable };
 
 
+
+
+

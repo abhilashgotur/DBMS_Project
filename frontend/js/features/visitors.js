@@ -1,5 +1,6 @@
 import { get, post, put, del } from "../http.js";
 import { $, renderTable, openModal, showToast } from "../ui.js";
+import { isWarden } from "../auth.js";
 
 let visitors = [];
 let students = [];
@@ -16,6 +17,7 @@ async function loadVisitors() {
 function render() {
   const q = $("#visitors-search").value.trim().toLowerCase();
   const rows = visitors.filter(v => !q || (v.visitor_name || "").toLowerCase().includes(q));
+  const canEdit = isWarden();
   renderTable("visitors-table", [
     { key: "visitor_id", label: "ID" },
     { key: "student_name", label: "Student" },
@@ -24,12 +26,14 @@ function render() {
     { key: "visit_date", label: "Visit Date" },
     { key: "contact_no", label: "Contact" },
     { key: "email", label: "Email" }
-  ], rows, (r) => `
+  ], rows, canEdit ? (r) => `
     <span class="link" data-act="edit" data-id="${r.visitor_id}">Edit</span>
     <span class="link danger" data-act="delete" data-id="${r.visitor_id}">Delete</span>
-  `);
-  document.querySelectorAll('#visitors-table [data-act="edit"]').forEach(el => el.addEventListener("click", () => openEdit(el.dataset.id)));
-  document.querySelectorAll('#visitors-table [data-act="delete"]').forEach(el => el.addEventListener("click", () => confirmDelete(el.dataset.id)));
+  ` : null);
+  if (canEdit) {
+    document.querySelectorAll('#visitors-table [data-act="edit"]').forEach(el => el.addEventListener("click", () => openEdit(el.dataset.id)));
+    document.querySelectorAll('#visitors-table [data-act="delete"]').forEach(el => el.addEventListener("click", () => confirmDelete(el.dataset.id)));
+  }
 }
 
 function formHtml(v = {}) {
@@ -89,7 +93,12 @@ async function confirmDelete(id) {
 }
 
 function bind() {
-  $("#btn-visitor-create").addEventListener("click", openCreate);
+  const createBtn = $("#btn-visitor-create");
+  if (isWarden()) {
+    createBtn.addEventListener("click", openCreate);
+  } else {
+    createBtn.classList.add("hidden");
+  }
   $("#visitors-search").addEventListener("input", render);
 }
 
@@ -100,5 +109,8 @@ async function initVisitors() {
 }
 
 export { initVisitors };
+
+
+
 
 

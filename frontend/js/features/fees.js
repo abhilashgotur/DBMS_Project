@@ -1,5 +1,6 @@
 import { get, post, put, del } from "../http.js";
 import { $, renderTable, openModal, showToast } from "../ui.js";
+import { isWarden } from "../auth.js";
 
 let fees = [];
 let students = [];
@@ -18,6 +19,7 @@ async function loadFees() {
 function render() {
   const q = $("#fees-search").value.trim().toLowerCase();
   const rows = fees.filter(f => !q || (f.student_name || "").toLowerCase().includes(q));
+  const canEdit = isWarden();
   renderTable("fees-table", [
     { key: "fee_id", label: "ID" },
     { key: "student_name", label: "Student" },
@@ -25,12 +27,17 @@ function render() {
     { key: "due_date", label: "Due" },
     { key: "paid_date", label: "Paid" },
     { key: "status", label: "Status" }
-  ], rows, (r) => `
-    <span class="link" data-act="edit" data-id="${r.fee_id}">Edit</span>
-    <span class="link danger" data-act="delete" data-id="${r.fee_id}">Delete</span>
-  `);
-  document.querySelectorAll('#fees-table [data-act="edit"]').forEach(el => el.addEventListener("click", () => openEdit(el.dataset.id)));
-  document.querySelectorAll('#fees-table [data-act="delete"]').forEach(el => el.addEventListener("click", () => confirmDelete(el.dataset.id)));
+  ], rows, canEdit ? (r) => {
+    if (!r.fee_id) return "";
+    return `
+      <span class="link" data-act="edit" data-id="${r.fee_id}">Edit</span>
+      <span class="link danger" data-act="delete" data-id="${r.fee_id}">Delete</span>
+    `;
+  } : null);
+  if (canEdit) {
+    document.querySelectorAll('#fees-table [data-act="edit"]').forEach(el => el.addEventListener("click", () => openEdit(el.dataset.id)));
+    document.querySelectorAll('#fees-table [data-act="delete"]').forEach(el => el.addEventListener("click", () => confirmDelete(el.dataset.id)));
+  }
 }
 
 function studentOptionsHtml(selectedId) {
@@ -100,7 +107,12 @@ async function confirmDelete(id) {
 }
 
 function bind() {
-  $("#btn-fee-create").addEventListener("click", openCreate);
+  const createBtn = $("#btn-fee-create");
+  if (isWarden()) {
+    createBtn.addEventListener("click", openCreate);
+  } else {
+    createBtn.classList.add("hidden");
+  }
   $("#fees-search").addEventListener("input", render);
   $("#fees-status-filter").addEventListener("change", loadFees);
 }
@@ -112,5 +124,8 @@ async function initFees() {
 }
 
 export { initFees };
+
+
+
 
 
