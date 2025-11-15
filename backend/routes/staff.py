@@ -7,12 +7,34 @@ staff_bp = Blueprint('staff_bp', __name__, url_prefix='/api/staff')
 def get_staff():
     conn = get_db_connection()
     cur = conn.cursor(dictionary=True)
-    cur.execute("""
-        SELECT S.staff_id, S.name, S.contact_no, S.salary, S.languages_known,
-               H.name AS hostel_name, S.hostel_id
-        FROM Staff S
-        LEFT JOIN Hostel H ON S.hostel_id = H.hostel_id
-    """)
+
+    # Optional query params: search (name), hostel_id, sort
+    search = request.args.get('search')
+    hostel_id = request.args.get('hostel_id')
+    sort = request.args.get('sort')
+
+    sql = [
+        "SELECT S.staff_id, S.name, S.contact_no, S.salary, S.languages_known,",
+        "       H.name AS hostel_name, S.hostel_id",
+        "FROM Staff S",
+        "LEFT JOIN Hostel H ON S.hostel_id = H.hostel_id",
+        "WHERE 1=1"
+    ]
+    params = []
+    if hostel_id:
+        sql.append("AND S.hostel_id=%s")
+        params.append(hostel_id)
+    if search:
+        sql.append("AND S.name LIKE %s")
+        params.append(f"%{search}%")
+
+    allowed_sorts = {'name': 'S.name', 'salary': 'S.salary', 'staff_id': 'S.staff_id'}
+    if sort and sort in allowed_sorts:
+        sql.append(f"ORDER BY {allowed_sorts[sort]}")
+    else:
+        sql.append("ORDER BY S.staff_id")
+
+    cur.execute("\n".join(sql), tuple(params))
     staff = cur.fetchall()
     cur.close()
     conn.close()

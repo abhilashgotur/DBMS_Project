@@ -10,11 +10,39 @@ def list_students():
     if conn is None:
         return jsonify({"error": "DB connection failed"}), 500
     cur = conn.cursor(dictionary=True)
-    cur.execute("""
-        SELECT student_id, first_name, middle_name, last_name, age, gender, course_year,
-               contact_no, email, hostel_id, room_id
-        FROM Student
-    """)
+
+    # Optional query parameters: search (name/email), hostel_id, room_id, sort
+    search = request.args.get('search')
+    hostel_id = request.args.get('hostel_id')
+    room_id = request.args.get('room_id')
+    sort = request.args.get('sort')
+
+    sql = [
+        "SELECT student_id, first_name, middle_name, last_name, age, gender, course_year,",
+        "       contact_no, email, hostel_id, room_id",
+        "FROM Student WHERE 1=1"
+    ]
+    params = []
+
+    if hostel_id:
+        sql.append("AND hostel_id=%s")
+        params.append(hostel_id)
+    if room_id:
+        sql.append("AND room_id=%s")
+        params.append(room_id)
+    if search:
+        sql.append("AND (CONCAT(first_name, ' ', COALESCE(middle_name,''), ' ', last_name) LIKE %s OR email LIKE %s)")
+        like = f"%{search}%"
+        params.extend([like, like])
+
+    # allow only safe sort columns
+    allowed_sorts = {'student_id': 'student_id', 'name': 'first_name', 'age': 'age', 'course_year': 'course_year', 'hostel_id': 'hostel_id'}
+    if sort and sort in allowed_sorts:
+        sql.append(f"ORDER BY {allowed_sorts[sort]}")
+    else:
+        sql.append("ORDER BY student_id")
+
+    cur.execute("\n".join(sql), tuple(params))
     rows = cur.fetchall()
     cur.close()
     conn.close()

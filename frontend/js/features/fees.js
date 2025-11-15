@@ -11,18 +11,49 @@ async function ensureStudents() {
 
 async function loadFees() {
   const all = await get("/fees/");
+  // Group fees by student_id to handle multiple fees per student
+  const feesByStudent = {};
+  all.forEach(f => {
+    if (f.student_id) {
+      if (!feesByStudent[f.student_id]) {
+        feesByStudent[f.student_id] = {
+          student_id: f.student_id,
+          student_name: f.student_name,
+          fees: []
+        };
+      }
+      feesByStudent[f.student_id].fees.push(f);
+    }
+  });
+  
+  // Convert to array and flatten for display
+  fees = Object.values(feesByStudent).flatMap(s => 
+    s.fees.length > 0 ? s.fees : [{
+      student_id: s.student_id,
+      student_name: s.student_name,
+      fee_id: null,
+      amount: null,
+      due_date: null,
+      paid_date: null,
+      status: 'No Fee'
+    }]
+  );
+  
   const status = $("#fees-status-filter").value;
-  fees = status ? all.filter(f => f.status === status) : all;
+  if (status) {
+    fees = fees.filter(f => f.status === status);
+  }
   render();
 }
 
 function render() {
   const q = $("#fees-search").value.trim().toLowerCase();
-  const rows = fees.filter(f => !q || (f.student_name || "").toLowerCase().includes(q));
+  const rows = fees.filter(f => !q || (f.student_name || "").toLowerCase().includes(q) || String(f.student_id).includes(q));
   const canEdit = isWarden();
   renderTable("fees-table", [
-    { key: "fee_id", label: "ID" },
+    { key: "student_id", label: "Student ID" },
     { key: "student_name", label: "Student" },
+    { key: "fee_id", label: "Fee ID" },
     { key: "amount", label: "Amount" },
     { key: "due_date", label: "Due" },
     { key: "paid_date", label: "Paid" },

@@ -8,7 +8,9 @@ import { initVisitors } from "./js/features/visitors.js";
 import { initFees } from "./js/features/fees.js";
 import { initProfile } from "./js/features/profile.js";
 import { get } from "./js/http.js";
-import { getCurrentUser, isWarden, isStudent, logout } from "./js/auth.js";
+import { getCurrentUser, isWarden, isStudent, logout, changePassword } from "./js/auth.js";
+import { openModal, showToast } from "./js/ui.js";
+import { initTheme, setTheme, readTheme } from "./js/theme.js";
 
 const loginBtn = document.getElementById("btn-login");
 const logoutBtn = document.getElementById("btn-logout");
@@ -21,6 +23,11 @@ function setNavVisibility(role) {
   navLinks.forEach((link) => {
     if (link.id === "profile-link") {
       link.classList.toggle("hidden", role !== "student");
+      return;
+    }
+    // Always show Settings
+    if (link.getAttribute('href') === '#settings') {
+      link.classList.remove('hidden');
       return;
     }
     if (link.getAttribute("href") === "#dashboard") {
@@ -103,8 +110,51 @@ function bindHeaderActions() {
   });
 }
 
+function bindChangePassword() {
+  // Password change moved to Settings page; original header button removed.
+}
+
+function bindSettings() {
+  const session = getCurrentUser();
+  // theme selector in settings
+  const themeSel = document.getElementById('settings-theme-select');
+  if (themeSel) {
+    try { themeSel.value = readTheme(); } catch (_) {}
+    themeSel.addEventListener('change', (e) => setTheme(e.target.value));
+  }
+
+  // password card and save action
+  const pwdCard = document.getElementById('settings-password-card');
+  const saveBtn = document.getElementById('settings-cp-save');
+  if (!pwdCard || !saveBtn) return;
+  if (!session) {
+    pwdCard.classList.add('hidden');
+    return;
+  }
+  pwdCard.classList.remove('hidden');
+  saveBtn.addEventListener('click', async () => {
+    const oldP = document.getElementById('settings-cp-old').value;
+    const newP = document.getElementById('settings-cp-new').value;
+    const confirmP = document.getElementById('settings-cp-confirm').value;
+    if (!oldP || !newP) { showToast('Please fill both password fields'); return; }
+    if (newP !== confirmP) { showToast('New passwords do not match'); return; }
+    try {
+      await changePassword(session.role, session.id, oldP, newP);
+      showToast('Password updated');
+      document.getElementById('settings-cp-old').value = '';
+      document.getElementById('settings-cp-new').value = '';
+      document.getElementById('settings-cp-confirm').value = '';
+    } catch (err) {
+      showToast(err.message || 'Unable to change password');
+    }
+  });
+}
+
 async function bootstrap() {
   bindHeaderActions();
+  // init theme and wire selector
+  initTheme();
+  bindSettings();
   const session = getCurrentUser();
   updateHeader(session);
   setNavVisibility(session?.role);
@@ -118,13 +168,15 @@ async function bootstrap() {
   }
 
   setRouteGuard((target) => {
-    if (isStudent() && target !== "profile") {
+    // Allow students to access their Profile and Settings pages
+    if (isStudent() && target !== "profile" && target !== "settings") {
       return "profile";
     }
     return target;
   });
 
-  if (isStudent()) {
+  // Only force-profile when no explicit hash was requested
+  if (isStudent() && (!window.location.hash || window.location.hash === "#")) {
     window.location.hash = "#profile";
   }
 

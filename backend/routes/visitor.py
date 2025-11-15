@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
 from db_config import get_db_connection
+import datetime
 
 visitor_bp = Blueprint('visitor_bp', __name__, url_prefix='/api/visitors')
 
@@ -7,11 +8,53 @@ visitor_bp = Blueprint('visitor_bp', __name__, url_prefix='/api/visitors')
 def get_visitors():
     conn = get_db_connection()
     cur = conn.cursor(dictionary=True)
-    cur.execute("""
-        SELECT v.*, CONCAT(s.first_name, ' ', s.last_name) AS student_name
-        FROM Visitor v
-        LEFT JOIN Student s ON v.student_id = s.student_id
-    """)
+
+    # Optional query params: student_id, search (visitor_name), visit_date_from, visit_date_to
+    # Also support `period=this_month` and `period=prev_month` for quick filtering
+    student_id = request.args.get('student_id')
+    search = request.args.get('search')
+    visit_date_from = request.args.get('visit_date_from')
+    visit_date_to = request.args.get('visit_date_to')
+    period = request.args.get('period')
+
+    # compute date range for requested period if provided
+    if period in ('this_month', 'prev_month'):
+        today = datetime.date.today()
+        if period == 'this_month':
+            first = today.replace(day=1)
+            # first day of next month
+            next_month = (first.replace(day=28) + datetime.timedelta(days=4)).replace(day=1)
+            last = next_month - datetime.timedelta(days=1)
+        else:
+            # previous month: go to first of this month then subtract one day, then replace day=1
+            last = today.replace(day=1) - datetime.timedelta(days=1)
+            first = last.replace(day=1)
+        visit_date_from = first.isoformat()
+        visit_date_to = last.isoformat()
+
+    sql = [
+        "SELECT v.*, CONCAT(s.first_name, ' ', s.last_name) AS student_name",
+        "FROM Visitor v",
+        "LEFT JOIN Student s ON v.student_id = s.student_id",
+        "WHERE 1=1"
+    ]
+    params = []
+    if student_id:
+        sql.append("AND v.student_id=%s")
+        params.append(student_id)
+    if search:
+        sql.append("AND v.visitor_name LIKE %s")
+        params.append(f"%{search}%")
+    if visit_date_from:
+        sql.append("AND v.visit_date >= %s")
+        params.append(visit_date_from)
+    if visit_date_to:
+        sql.append("AND v.visit_date <= %s")
+        params.append(visit_date_to)
+
+    sql.append("ORDER BY v.visit_date DESC")
+
+    cur.execute("\n".join(sql), tuple(params))
     visitors = cur.fetchall()
     cur.close()
     conn.close()

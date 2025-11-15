@@ -7,7 +7,24 @@ hostel_bp = Blueprint('hostel_bp', __name__, url_prefix='/api/hostels')
 def get_hostels():
     conn = get_db_connection()
     cur = conn.cursor(dictionary=True)
-    cur.execute("SELECT * FROM Hostel")
+
+    # Optional query params: search (name/location), sort
+    search = request.args.get('search')
+    sort = request.args.get('sort')
+
+    sql = ["SELECT * FROM Hostel WHERE 1=1"]
+    params = []
+    if search:
+        sql.append("AND (name LIKE %s OR location LIKE %s)")
+        like = f"%{search}%"
+        params.extend([like, like])
+
+    if sort == 'capacity':
+        sql.append("ORDER BY capacity DESC")
+    else:
+        sql.append("ORDER BY name")
+
+    cur.execute("\n".join(sql), tuple(params))
     hostels = cur.fetchall()
     cur.close()
     conn.close()

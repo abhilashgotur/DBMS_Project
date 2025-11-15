@@ -11,7 +11,9 @@ function nameOf(s) {
 }
 
 async function loadStudents() {
-  const data = await get("/students/");
+  const sort = $("#students-sort") ? $("#students-sort").value : "";
+  const qs = sort ? `?sort=${encodeURIComponent(sort)}` : "";
+  const data = await get(`/students/${qs}`);
   students = Array.isArray(data) ? data : [];
   render();
 }
@@ -158,6 +160,8 @@ function bind() {
     createBtn.classList.add("hidden");
   }
   $("#students-search").addEventListener("input", render);
+  const sortEl = $("#students-sort");
+  if (sortEl) sortEl.addEventListener("change", loadStudents);
 }
 
 async function initStudents() {

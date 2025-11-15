@@ -7,14 +7,36 @@ rooms_bp = Blueprint('rooms_bp', __name__, url_prefix='/api/rooms')
 def get_all_rooms():
     conn = get_db_connection()
     cur = conn.cursor(dictionary=True)
-    cur.execute("""
-        SELECT r.room_id, r.hostel_id, r.room_no, r.capacity,
-               COALESCE(COUNT(s.student_id), 0) AS current_occupancy
-        FROM Room r
-        LEFT JOIN Student s ON s.room_id = r.room_id
-        GROUP BY r.room_id, r.hostel_id, r.room_no, r.capacity
-        ORDER BY r.hostel_id, r.room_no
-    """)
+
+    # Optional query params: hostel_id, min_capacity, sort (room_no|occupancy)
+    hostel_id = request.args.get('hostel_id')
+    min_capacity = request.args.get('min_capacity')
+    sort = request.args.get('sort')
+
+    sql = [
+        "SELECT r.room_id, r.hostel_id, r.room_no, r.capacity,",
+        "       COALESCE(COUNT(s.student_id), 0) AS current_occupancy",
+        "FROM Room r",
+        "LEFT JOIN Student s ON s.room_id = r.room_id",
+        "WHERE 1=1"
+    ]
+    params = []
+    if hostel_id:
+        sql.append("AND r.hostel_id=%s")
+        params.append(hostel_id)
+    if min_capacity:
+        # filter on capacity
+        sql.append("AND r.capacity >= %s")
+        params.append(min_capacity)
+
+    sql.append("GROUP BY r.room_id, r.hostel_id, r.room_no, r.capacity")
+
+    if sort == 'occupancy':
+        sql.append("ORDER BY current_occupancy DESC")
+    else:
+        sql.append("ORDER BY r.hostel_id, r.room_no")
+
+    cur.execute("\n".join(sql), tuple(params))
     rooms = cur.fetchall()
     cur.close()
     conn.close()

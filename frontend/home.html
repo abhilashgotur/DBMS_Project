@@ -5,14 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hostel Management - Home</title>
   <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .auth-layout {
+      background-image: url('./uvce-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      position: relative;
+    }
+
+    .auth-layout::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(2px);
+      z-index: 0;
+    }
+
+    .auth-page {
+      position: relative;
+      z-index: 1;
+    }
+
+    .auth-card {
+      border: 2px solid rgba(192, 192, 192, 0.5);
+      background: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.95) 100%);
+      backdrop-filter: blur(20px);
+    }
+
+    .auth-card h1 {
+      font-size: 36px;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .auth-card h1::before {
+      content: '🏛️ ';
+      margin-right: 8px;
+    }
+  </style>
 </head>
 <body class="auth-layout">
   <main class="auth-page">
     <section class="auth-card" style="text-align:center;">
       <h1>Hostel Management</h1>
-      <p class="auth-subtitle">Welcome. Please sign in to continue.</p>
-      <div style="margin-top:16px;">
-        <a href="./login.html" class="btn primary" style="text-decoration:none;">Go to Login</a>
+      <p class="auth-subtitle">Welcome to UVCE Hostel Management Portal. Please sign in to continue.</p>
+      <div style="margin-top:32px;">
+        <a href="./login.html" class="btn primary" style="text-decoration:none; display: inline-block;">Go to Login</a>
       </div>
     </section>
   </main>

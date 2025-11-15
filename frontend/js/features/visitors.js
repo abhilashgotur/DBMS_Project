@@ -10,7 +10,9 @@ async function ensureStudents() {
 }
 
 async function loadVisitors() {
-  visitors = await get("/visitors/");
+  const period = $("#visitors-period-filter") ? $("#visitors-period-filter").value : "";
+  const qs = period ? `?period=${encodeURIComponent(period)}` : "";
+  visitors = await get(`/visitors/${qs}`);
   render();
 }
 
@@ -100,6 +102,8 @@ function bind() {
     createBtn.classList.add("hidden");
   }
   $("#visitors-search").addEventListener("input", render);
+  const periodEl = $("#visitors-period-filter");
+  if (periodEl) periodEl.addEventListener("change", loadVisitors);
 }
 
 async function initVisitors() {

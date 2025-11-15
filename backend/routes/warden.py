@@ -7,12 +7,33 @@ warden_bp = Blueprint('warden_bp', __name__, url_prefix='/api/warden')
 def get_wardens():
     conn = get_db_connection()
     cur = conn.cursor(dictionary=True)
-    cur.execute("""
-        SELECT warden_id, Warden.name, Warden.contact_no, Warden.email,
-               Hostel.name AS hostel_name, Warden.hostel_id
-        FROM Warden
-        LEFT JOIN Hostel ON Warden.hostel_id = Hostel.hostel_id
-    """)
+
+    # Optional query params: search (name), hostel_id, sort
+    search = request.args.get('search')
+    hostel_id = request.args.get('hostel_id')
+    sort = request.args.get('sort')
+
+    sql = [
+        "SELECT warden_id, Warden.name, Warden.contact_no, Warden.email,",
+        "       Hostel.name AS hostel_name, Warden.hostel_id",
+        "FROM Warden",
+        "LEFT JOIN Hostel ON Warden.hostel_id = Hostel.hostel_id",
+        "WHERE 1=1"
+    ]
+    params = []
+    if hostel_id:
+        sql.append("AND Warden.hostel_id=%s")
+        params.append(hostel_id)
+    if search:
+        sql.append("AND Warden.name LIKE %s")
+        params.append(f"%{search}%")
+
+    if sort == 'name':
+        sql.append("ORDER BY Warden.name")
+    else:
+        sql.append("ORDER BY warden_id")
+
+    cur.execute("\n".join(sql), tuple(params))
     wardens = cur.fetchall()
     cur.close()
     conn.close()

@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hostel Management</title>
   <link rel="stylesheet" href="./styles.css" />
+  <style>
+    body {
+      min-height: 100vh;
+    }
+    .app-header h1::before {
+      content: '🏛️ ';
+      margin-right: 8px;
+    }
+  </style>
 </head>
 <body>
   <header class="app-header">
@@ -20,6 +29,7 @@
         <a href="#visitors">Visitors</a>
         <a href="#fees">Fees</a>
         <a href="#profile" id="profile-link" class="hidden">Profile</a>
+        <a href="#settings" id="settings-link">Settings</a>
       </nav>
     </div>
     <div class="header-right">
@@ -58,9 +68,50 @@
       </div>
     </section>
 
+    <section id="settings" class="view hidden">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <h2>Settings</h2>
+        </div>
+      </div>
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-title">Appearance</div>
+          <div class="card-body">
+            <label for="settings-theme-select">Theme</label>
+            <select id="settings-theme-select" aria-label="Theme" title="Theme">
+              <option value="device">Device</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+            <p class="muted">Choose Device to follow system preference.</p>
+          </div>
+        </div>
+
+        <div class="card" id="settings-password-card">
+          <div class="card-title">Change Password</div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field"><label>Current Password</label><input id="settings-cp-old" type="password"></div>
+              <div class="field"><label>New Password</label><input id="settings-cp-new" type="password"></div>
+              <div class="field"><label>Confirm New</label><input id="settings-cp-confirm" type="password"></div>
+              <div><button id="settings-cp-save" class="btn primary">Save Password</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="students" class="view">
       <div class="toolbar">
         <div class="toolbar-left">
+          <select id="students-sort" aria-label="Sort students">
+            <option value="student_id">ID</option>
+            <option value="name">Name</option>
+            <option value="age">Age</option>
+            <option value="course_year">Course Year</option>
+            <option value="hostel_id">Hostel</option>
+          </select>
           <input id="students-search" type="search" placeholder="Search by name or email" />
         </div>
         <div class="toolbar-right">
@@ -123,6 +174,11 @@
     <section id="visitors" class="view hidden">
       <div class="toolbar">
         <div class="toolbar-left">
+          <select id="visitors-period-filter" aria-label="Filter visitors by period">
+            <option value="">All</option>
+            <option value="this_month">This Month</option>
+            <option value="prev_month">Previous Month</option>
+          </select>
           <input id="visitors-search" type="search" placeholder="Search visitors by name" />
         </div>
         <div class="toolbar-right">
@@ -169,4 +225,3 @@
   <script type="module" src="./app.js"></script>
 </body>
 </html>
-
